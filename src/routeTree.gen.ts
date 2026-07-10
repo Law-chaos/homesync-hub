@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedResidentsRouteImport } from './routes/_authenticated/residents'
 import { Route as AuthenticatedResidencesRouteImport } from './routes/_authenticated/residences'
+import { Route as AuthenticatedPaymentsRouteImport } from './routes/_authenticated/payments'
 import { Route as AuthenticatedNoticesRouteImport } from './routes/_authenticated/notices'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedComplaintsRouteImport } from './routes/_authenticated/complaints'
@@ -31,9 +33,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedResidentsRoute = AuthenticatedResidentsRouteImport.update({
+  id: '/residents',
+  path: '/residents',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedResidencesRoute = AuthenticatedResidencesRouteImport.update({
   id: '/residences',
   path: '/residences',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPaymentsRoute = AuthenticatedPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNoticesRoute = AuthenticatedNoticesRouteImport.update({
@@ -58,7 +70,9 @@ export interface FileRoutesByFullPath {
   '/complaints': typeof AuthenticatedComplaintsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/notices': typeof AuthenticatedNoticesRoute
+  '/payments': typeof AuthenticatedPaymentsRoute
   '/residences': typeof AuthenticatedResidencesRoute
+  '/residents': typeof AuthenticatedResidentsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -66,7 +80,9 @@ export interface FileRoutesByTo {
   '/complaints': typeof AuthenticatedComplaintsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/notices': typeof AuthenticatedNoticesRoute
+  '/payments': typeof AuthenticatedPaymentsRoute
   '/residences': typeof AuthenticatedResidencesRoute
+  '/residents': typeof AuthenticatedResidentsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -76,7 +92,9 @@ export interface FileRoutesById {
   '/_authenticated/complaints': typeof AuthenticatedComplaintsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/notices': typeof AuthenticatedNoticesRoute
+  '/_authenticated/payments': typeof AuthenticatedPaymentsRoute
   '/_authenticated/residences': typeof AuthenticatedResidencesRoute
+  '/_authenticated/residents': typeof AuthenticatedResidentsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -86,9 +104,19 @@ export interface FileRouteTypes {
     | '/complaints'
     | '/dashboard'
     | '/notices'
+    | '/payments'
     | '/residences'
+    | '/residents'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/complaints' | '/dashboard' | '/notices' | '/residences'
+  to:
+    | '/'
+    | '/auth'
+    | '/complaints'
+    | '/dashboard'
+    | '/notices'
+    | '/payments'
+    | '/residences'
+    | '/residents'
   id:
     | '__root__'
     | '/'
@@ -97,7 +125,9 @@ export interface FileRouteTypes {
     | '/_authenticated/complaints'
     | '/_authenticated/dashboard'
     | '/_authenticated/notices'
+    | '/_authenticated/payments'
     | '/_authenticated/residences'
+    | '/_authenticated/residents'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,11 +159,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/residents': {
+      id: '/_authenticated/residents'
+      path: '/residents'
+      fullPath: '/residents'
+      preLoaderRoute: typeof AuthenticatedResidentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/residences': {
       id: '/_authenticated/residences'
       path: '/residences'
       fullPath: '/residences'
       preLoaderRoute: typeof AuthenticatedResidencesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/payments': {
+      id: '/_authenticated/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof AuthenticatedPaymentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notices': {
@@ -164,14 +208,18 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedComplaintsRoute: typeof AuthenticatedComplaintsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedNoticesRoute: typeof AuthenticatedNoticesRoute
+  AuthenticatedPaymentsRoute: typeof AuthenticatedPaymentsRoute
   AuthenticatedResidencesRoute: typeof AuthenticatedResidencesRoute
+  AuthenticatedResidentsRoute: typeof AuthenticatedResidentsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedComplaintsRoute: AuthenticatedComplaintsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedNoticesRoute: AuthenticatedNoticesRoute,
+  AuthenticatedPaymentsRoute: AuthenticatedPaymentsRoute,
   AuthenticatedResidencesRoute: AuthenticatedResidencesRoute,
+  AuthenticatedResidentsRoute: AuthenticatedResidentsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
