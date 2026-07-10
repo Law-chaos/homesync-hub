@@ -135,8 +135,8 @@ function ComplaintsPage() {
 
   const updateStatus = useMutation({
     mutationFn: async ({ id, status, assigned_to }: { id: string; status?: string; assigned_to?: string }) => {
-      const patch: Record<string, unknown> = {};
-      if (status) patch.status = status;
+      const patch: Partial<Pick<Complaint, "status" | "assigned_to">> = {};
+      if (status) patch.status = status as Complaint["status"];
       if (assigned_to !== undefined) patch.assigned_to = assigned_to;
       const { error } = await supabase.from("complaints").update(patch).eq("id", id);
       if (error) throw error;
