@@ -58,13 +58,14 @@ function AdminDashboard() {
       const [residences, residents, complaints, payments, notices] = await Promise.all([
         supabase.from("residences").select("id", { count: "exact", head: true }),
         supabase.from("profiles").select("id", { count: "exact", head: true }),
-        supabase.from("complaints").select("id, title, status, created_at").order("created_at", { ascending: false }),
+        supabase.from("complaints").select("id, title, status, category, created_at").order("created_at", { ascending: false }),
         supabase.from("payments").select("amount, status, paid_date, created_at"),
         supabase.from("notices").select("id, title, priority, pinned, created_at").order("created_at", { ascending: false }).limit(4),
       ]);
 
       const pendingComplaints =
         complaints.data?.filter((c) => c.status !== "resolved").length ?? 0;
+
 
       const now = new Date();
       const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
