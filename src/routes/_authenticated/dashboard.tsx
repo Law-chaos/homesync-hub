@@ -42,6 +42,17 @@ function monthKey(d: Date) {
   return d.toLocaleDateString("en-US", { month: "short" });
 }
 
+const CATEGORY_COLORS = [
+  "hsl(238 84% 60%)", // indigo
+  "hsl(158 74% 42%)", // emerald
+  "hsl(38 92% 55%)",  // amber
+  "hsl(340 82% 60%)", // rose
+  "hsl(199 89% 52%)", // sky
+  "hsl(262 83% 62%)", // violet
+  "hsl(174 72% 42%)", // teal
+];
+
+
 function Dashboard() {
   const { role, user, profile } = useAuth();
   return role === "admin" ? (
