@@ -92,17 +92,27 @@ function AdminDashboard() {
         buckets.push({ month: monthKey(d), total });
       }
 
+      const categoryCounts = new Map<string, number>();
+      for (const c of complaints.data ?? []) {
+        const key = (c.category ?? "other") as string;
+        categoryCounts.set(key, (categoryCounts.get(key) ?? 0) + 1);
+      }
+      const categories = Array.from(categoryCounts, ([name, value]) => ({ name, value }))
+        .sort((a, b) => b.value - a.value);
+
       return {
         residences: residences.count ?? 0,
         residents: residents.count ?? 0,
         pendingComplaints,
         monthlyCollected,
         chart: buckets,
+        categories,
         recentComplaints: complaints.data?.slice(0, 5) ?? [],
         notices: notices.data ?? [],
       };
     },
   });
+
 
   return (
     <div>
