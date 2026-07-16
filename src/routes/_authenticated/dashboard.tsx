@@ -11,14 +11,19 @@ import {
   Pin,
 } from "lucide-react";
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
   ResponsiveContainer,
+  Tooltip as RTooltip,
   XAxis,
   YAxis,
-  Cell,
-  Tooltip as RTooltip,
 } from "recharts";
+
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/stat-card";
