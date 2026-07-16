@@ -11,14 +11,19 @@ import {
   Pin,
 } from "lucide-react";
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
   ResponsiveContainer,
+  Tooltip as RTooltip,
   XAxis,
   YAxis,
-  Cell,
-  Tooltip as RTooltip,
 } from "recharts";
+
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/stat-card";
@@ -37,6 +42,17 @@ function monthKey(d: Date) {
   return d.toLocaleDateString("en-US", { month: "short" });
 }
 
+const CATEGORY_COLORS = [
+  "hsl(238 84% 60%)", // indigo
+  "hsl(158 74% 42%)", // emerald
+  "hsl(38 92% 55%)",  // amber
+  "hsl(340 82% 60%)", // rose
+  "hsl(199 89% 52%)", // sky
+  "hsl(262 83% 62%)", // violet
+  "hsl(174 72% 42%)", // teal
+];
+
+
 function Dashboard() {
   const { role, user, profile } = useAuth();
   return role === "admin" ? (
@@ -53,13 +69,14 @@ function AdminDashboard() {
       const [residences, residents, complaints, payments, notices] = await Promise.all([
         supabase.from("residences").select("id", { count: "exact", head: true }),
         supabase.from("profiles").select("id", { count: "exact", head: true }),
-        supabase.from("complaints").select("id, title, status, created_at").order("created_at", { ascending: false }),
+        supabase.from("complaints").select("id, title, status, category, created_at").order("created_at", { ascending: false }),
         supabase.from("payments").select("amount, status, paid_date, created_at"),
         supabase.from("notices").select("id, title, priority, pinned, created_at").order("created_at", { ascending: false }).limit(4),
       ]);
 
       const pendingComplaints =
         complaints.data?.filter((c) => c.status !== "resolved").length ?? 0;
+
 
       const now = new Date();
       const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -86,17 +103,27 @@ function AdminDashboard() {
         buckets.push({ month: monthKey(d), total });
       }
 
+      const categoryCounts = new Map<string, number>();
+      for (const c of complaints.data ?? []) {
+        const key = (c.category ?? "other") as string;
+        categoryCounts.set(key, (categoryCounts.get(key) ?? 0) + 1);
+      }
+      const categories = Array.from(categoryCounts, ([name, value]) => ({ name, value }))
+        .sort((a, b) => b.value - a.value);
+
       return {
         residences: residences.count ?? 0,
         residents: residents.count ?? 0,
         pendingComplaints,
         monthlyCollected,
         chart: buckets,
+        categories,
         recentComplaints: complaints.data?.slice(0, 5) ?? [],
         notices: notices.data ?? [],
       };
     },
   });
+
 
   return (
     <div>
@@ -131,7 +158,7 @@ function AdminDashboard() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="font-semibold">Monthly Collections</h3>
-                <p className="text-sm text-muted-foreground">Last 6 months</p>
+                <p className="text-sm text-muted-foreground">Payment trend over the last 6 months</p>
               </div>
               <div className="flex items-center gap-1 text-sm text-success">
                 <TrendingUp className="h-4 w-4" /> Trend
@@ -139,7 +166,14 @@ function AdminDashboard() {
             </div>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data.chart}>
+                <AreaChart data={data.chart} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="collectionsFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={12} />
                   <YAxis
                     tickLine={false}
@@ -148,7 +182,7 @@ function AdminDashboard() {
                     tickFormatter={(v) => `₹${v >= 1000 ? `${v / 1000}k` : v}`}
                   />
                   <RTooltip
-                    cursor={{ fill: "var(--muted)" }}
+                    cursor={{ stroke: "var(--primary)", strokeOpacity: 0.3 }}
                     formatter={(v: number) => [formatCurrency(v), "Collected"]}
                     contentStyle={{
                       borderRadius: 12,
@@ -157,44 +191,106 @@ function AdminDashboard() {
                       color: "var(--popover-foreground)",
                     }}
                   />
-                  <Bar dataKey="total" radius={[8, 8, 0, 0]} animationDuration={900}>
-                    {data.chart.map((_, i) => (
-                      <Cell key={i} fill="var(--primary)" />
-                    ))}
-                  </Bar>
-                </BarChart>
+                  <Area
+                    type="monotone"
+                    dataKey="total"
+                    stroke="var(--primary)"
+                    strokeWidth={2.5}
+                    fill="url(#collectionsFill)"
+                    dot={{ r: 4, fill: "var(--primary)", strokeWidth: 2, stroke: "var(--background)" }}
+                    activeDot={{ r: 6 }}
+                    isAnimationActive
+                    animationDuration={900}
+                    animationEasing="ease-out"
+                  />
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           </Card>
 
           <Card className="animate-fade-up border-border/60 p-5 shadow-soft" style={{ animationDelay: "80ms" }}>
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-semibold">Latest Notices</h3>
-              <Button variant="ghost" size="sm" asChild>
-                <Link to="/notices">
-                  All <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
+            <div className="mb-4">
+              <h3 className="font-semibold">Complaints by Category</h3>
+              <p className="text-sm text-muted-foreground">Breakdown of all filed issues</p>
             </div>
-            <div className="space-y-3">
-              {data.notices.length === 0 && (
-                <p className="py-6 text-center text-sm text-muted-foreground">No notices yet.</p>
-              )}
-              {data.notices.map((n) => (
-                <div key={n.id} className="flex items-start gap-3 rounded-xl border p-3">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    {n.pinned ? <Pin className="h-4 w-4" /> : <Megaphone className="h-4 w-4" />}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{n.title}</p>
-                    <p className="text-xs text-muted-foreground">{formatDate(n.created_at)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {data.categories.length === 0 ? (
+              <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
+                No complaints yet.
+              </div>
+            ) : (
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <RTooltip
+                      formatter={(v: number, n: string) => [`${v} complaint${v === 1 ? "" : "s"}`, n]}
+                      contentStyle={{
+                        borderRadius: 12,
+                        border: "1px solid var(--border)",
+                        background: "var(--popover)",
+                        color: "var(--popover-foreground)",
+                        textTransform: "capitalize",
+                      }}
+                    />
+                    <Legend
+                      verticalAlign="bottom"
+                      height={32}
+                      iconType="circle"
+                      wrapperStyle={{ fontSize: 12, textTransform: "capitalize" }}
+                    />
+                    <Pie
+                      data={data.categories}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={45}
+                      outerRadius={80}
+                      paddingAngle={3}
+                      stroke="var(--background)"
+                      strokeWidth={2}
+                      isAnimationActive
+                      animationDuration={900}
+                      animationEasing="ease-out"
+                    >
+                      {data.categories.map((_, i) => (
+                        <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </Card>
         </div>
       )}
+
+      {data && (
+        <Card className="mt-6 animate-fade-up border-border/60 p-5 shadow-soft">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="font-semibold">Latest Notices</h3>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/notices">
+                All <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {data.notices.length === 0 && (
+              <p className="col-span-full py-6 text-center text-sm text-muted-foreground">No notices yet.</p>
+            )}
+            {data.notices.map((n) => (
+              <div key={n.id} className="flex items-start gap-3 rounded-xl border p-3">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  {n.pinned ? <Pin className="h-4 w-4" /> : <Megaphone className="h-4 w-4" />}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{n.title}</p>
+                  <p className="text-xs text-muted-foreground">{formatDate(n.created_at)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
 
       {data && (
         <Card className="mt-6 animate-fade-up border-border/60 p-5 shadow-soft">
