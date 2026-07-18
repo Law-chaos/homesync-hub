@@ -78,24 +78,6 @@ function AuthPage() {
     }
   };
 
-  const handleGoogle = async () => {
-    setGoogleLoading(true);
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
-      });
-      if (result.error) {
-        toast.error("Google sign-in failed. Please try again.");
-        setGoogleLoading(false);
-        return;
-      }
-      if (result.redirected) return;
-      navigate({ to: "/dashboard" });
-    } catch {
-      toast.error("Google sign-in failed.");
-      setGoogleLoading(false);
-    }
-  };
 
   return (
     <div className="flex min-h-screen">
