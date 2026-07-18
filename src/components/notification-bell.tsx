@@ -8,6 +8,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import type { AppRole } from "@/lib/auth";
 
