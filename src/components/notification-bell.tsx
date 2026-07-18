@@ -82,16 +82,20 @@ export function NotificationBell({ role, userId }: { role: AppRole | null; userI
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
-          <Bell />
+        <Button variant="ghost" size="icon" className="relative group" aria-label="Notifications">
+          <Bell className={cn("transition-transform", count > 0 && "group-hover:animate-[shake_0.6s_ease-in-out]")} />
           {count > 0 && (
-            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 animate-scale-in items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
-              {count}
+            <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 animate-scale-in items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground shadow-soft">
+              <span className="absolute inset-0 rounded-full bg-destructive/60 animate-ping" />
+              <span className="relative">{count}</span>
             </span>
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-0">
+      <PopoverContent
+        align="end"
+        className="w-80 p-0 origin-top animate-[slide-down_0.24s_cubic-bezier(0.22,1,0.36,1)]"
+      >
         <div className="border-b px-4 py-3 font-semibold">Notifications</div>
         <div className="max-h-80 overflow-y-auto">
           {count === 0 && (
